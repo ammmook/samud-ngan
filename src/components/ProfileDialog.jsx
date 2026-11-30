@@ -26,8 +26,8 @@ export default function ProfileDialog({ person, onSave, onClose }) {
   const onKey = (e) => { if (e.key === 'Escape' && !busy) { e.stopPropagation(); onClose(); } };
 
   return (
-    <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <form className="dlg dlg--profile sn-cat--meadow" role="dialog" aria-modal="true" aria-labelledby="prof-title" ref={box} onKeyDown={onKey} onSubmit={submit}>
+    <div className="scrim scrim--side" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+      <form className="dlg dlg--side sn-cat--meadow" role="dialog" aria-modal="true" aria-labelledby="prof-title" ref={box} onKeyDown={onKey} onSubmit={submit}>
         <div className="dlg__head">
           <h2 className="dlg__title" id="prof-title">จัดการโปรไฟล์</h2>
           <Button variant="ghost" size="sm" iconOnly icon="x" aria-label="ปิดหน้าต่าง" onClick={onClose} disabled={busy} />
