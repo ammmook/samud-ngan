@@ -57,6 +57,7 @@ describe('buildWordBlob', () => {
     expect(doc).toContain('กลุ่มงานบริหาร');
     expect(doc).toContain('(นายหัวหน้า ใจดี)');
     expect(doc.indexOf('ผู้ส่งมอบ')).toBeLessThan(doc.indexOf('ผู้ตรวจสอบ')); // ผู้ส่งมอบอยู่ซ้าย
-    expect(doc).toContain('ตำแหน่ง ผู้อำนวยการกอง');
+    expect(doc).toContain('ผู้อำนวยการกอง');
+    expect(doc).not.toContain('ตำแหน่ง'); // ใส่ค่าตรงๆ ไม่เติมป้าย
   });
 });
