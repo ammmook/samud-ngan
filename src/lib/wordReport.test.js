@@ -48,6 +48,8 @@ describe('buildWordBlob', () => {
     expect(doc).toContain('นาที');
     expect(doc).not.toContain('โน้ตลับ'); // หมายเหตุเว้นว่าง
     expect(doc).toContain('w:val="dashed"');
+    // ทุกช่วงข้อความต้องเป็นอักษรซับซ้อนภาษาไทย Word ถึงจะตัดคำไทยลงบรรทัดได้
+    expect(doc.match(/<w:cs\/><w:lang w:bidi="th-TH"\/><\/w:rPr>/g)).toHaveLength(doc.match(/<w:t[ >]/g).length);
   });
 
   it('puts the supervisor name under the reviewer line', async () => {

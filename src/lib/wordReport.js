@@ -37,9 +37,16 @@ export function titleFor(range) {
 
 export async function buildWordBlob({ who, job, workGroup, supervisor, supervisorTitle, range, rows }) {
   const D = await import('docx');
-  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, BorderStyle, TableLayoutType, VerticalMergeType } = D;
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, BorderStyle, TableLayoutType, VerticalMergeType, OnOffElement, BuilderElement } = D;
 
-  const run = (text, o = {}) => new TextRun({ text, font: { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT }, size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: !!o.bold, boldComplexScript: !!o.bold });
+  /* ต้องบอก Word ว่าข้อความเป็นอักษรซับซ้อนภาษาไทย ไม่งั้นมันมองประโยคที่ไม่เว้นวรรคเป็นคำเดียว
+     แล้วดันลงบรรทัดใหม่ทั้งก้อน (ขีดหน้ารายการค้างอยู่บรรทัดเดียว) ไลบรารีไม่มีตัวเลือก <w:cs/> จึงเติมเอง ต้องมาก่อน <w:lang> */
+  const run = (text, o = {}) => {
+    const r = new TextRun({ text, font: { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT }, size: o.size || SZ, sizeComplexScript: o.size || SZ, bold: !!o.bold, boldComplexScript: !!o.bold });
+    r.properties.push(new OnOffElement('w:cs', true));
+    r.properties.push(new BuilderElement({ name: 'w:lang', attributes: { bidi: { key: 'w:bidi', value: 'th-TH' } } }));
+    return r;
+  };
   const para = (text, o = {}) => new Paragraph({
     alignment: o.align || AlignmentType.LEFT,
     indent: o.dash ? { left: 700, hanging: 400 } : undefined,
