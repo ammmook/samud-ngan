@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
-import { buildWordBlob, groupWeeks, qty, titleFor } from './wordReport.js';
+import { buildWordBlob, groupWeeks, mergeByTitle, qty, titleFor, weekSpan } from './wordReport.js';
 
 const ev = (id, date, start, end, title, note = '') => ({ id, date, start, end, title, note });
 const rows = [
@@ -27,6 +27,32 @@ describe('wordReport helpers', () => {
   it('titleFor names the month or the range', () => {
     expect(titleFor(range)).toBe('บันทึกการปฏิบัติงาน ประจำเดือน พฤศจิกายน 2569');
     expect(titleFor({ from: '2026-10-20', to: '2026-11-05' })).toContain('ตั้งแต่วันที่ 20 ตุลาคม 2569 ถึง 5 พฤศจิกายน 2569');
+  });
+});
+
+describe('weekly detail', () => {
+  it('mergeByTitle sums hours of identical titles and keeps first-seen order', () => {
+    const m = mergeByTitle([ev(1, '2026-11-02', '09:00', '10:00', 'ก'), ev(2, '2026-11-03', '09:00', '09:30', 'ข'), ev(3, '2026-11-04', '09:00', '10:30', ' ก ')]);
+    expect(m).toEqual([{ title: 'ก', hours: 2.5 }, { title: 'ข', hours: 0.5 }]);
+  });
+  it('weekSpan shows the first and last day with entries', () => {
+    const [w1, w2] = groupWeeks(rows);
+    expect(weekSpan(w1)).toBe('2 - 3 พฤศจิกายน 2569');
+    expect(weekSpan(w2)).toBe('12 พฤศจิกายน 2569');
+    expect(weekSpan({ days: [{ date: '2026-10-30' }, { date: '2026-11-02' }] })).toBe('30 ตุลาคม 2569 - 2 พฤศจิกายน 2569');
+  });
+  it('week detail drops day headings and merges repeated titles', async () => {
+    const rep = [ev(1, '2026-11-02', '09:00', '10:00', 'งานซ้ำ'), ev(2, '2026-11-03', '09:00', '10:00', 'งานซ้ำ'), ev(3, '2026-11-03', '10:00', '11:00', 'งานอื่น')];
+    const read = async (detail) => strFromU8(unzipSync(new Uint8Array(await (await buildWordBlob({ who: 'ก', range, rows: rep, detail })).arrayBuffer()))['word/document.xml']);
+    const wk = await read('week');
+    expect(wk).toContain('สัปดาห์ที่ 1');
+    expect(wk).toContain('วันที่ 2 - 3 พฤศจิกายน 2569'); // ช่วงวันอยู่อีกบรรทัด
+    expect(wk).not.toContain('วันที่ 2 พฤศจิกายน');
+    expect(wk.match(/งานซ้ำ/g)).toHaveLength(1);
+    expect(wk).toContain('>2<'); // 1 + 1 ชม.
+    const day = await read('day');
+    expect(day).toContain('วันที่ 2 พฤศจิกายน 2569');
+    expect(day.match(/งานซ้ำ/g)).toHaveLength(2);
   });
 });
 

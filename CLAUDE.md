@@ -20,7 +20,7 @@
 - `src/components/` — `Sidebar` (แถบข้างบนเดสก์ท็อป + แถบบนพร้อม `AccountMenu` บนจอเล็ก), dialog ต่างๆ: `ReportDialog` (ส่งออก Word), `ProfileDialog` (จัดการโปรไฟล์), `DeleteAccountDialog`, `EventDialog`
 - `src/lib/remote.js` — เรียก API (`loadProfile`, `putMe`, `saveProfile`, `deleteAccountData`) และตัวซิงก์ที่ส่งเฉพาะส่วนต่าง (มีช่วงเลิกทำ 8 วินาทีก่อนลบจริง)
 - `src/lib/storage.js` — `pref/setPref` (localStorage ที่ไม่ throw), IndexedDB ของบันทึก, `clearUserData`
-- `src/lib/wordReport.js` — `buildWordBlob({ who, supervisor, supervisorTitle, range, rows })` สร้าง .docx; จัดกลุ่ม สัปดาห์ → วัน → รายการ
+- `src/lib/wordReport.js` — `buildWordBlob({ who, job, workGroup, supervisor, supervisorTitle, range, rows, detail })` สร้าง .docx; `detail` = `'day'` (สัปดาห์ → วัน → รายการ, ค่าเริ่มต้น) หรือ `'week'` (สัปดาห์ → รายการ รวมชื่อซ้ำและบวกชั่วโมง) เลือกได้ใน `ReportDialog`; ทุก run ใส่ `<w:cs/>` + ภาษา th-TH เพื่อให้ Word ตัดคำไทยลงบรรทัดได้
 - `server/app.js` — routes: `GET /api/auth/me`, `PUT /api/me`, `DELETE /api/me`, `GET /api/events`, `POST /api/sync`, `PUT /api/photos/:id`, `GET /api/categories`
 - `server/app.test.js`, `src/lib/*.test.js` — เทสต์ (mock `pg` ไม่ต้องมีฐานข้อมูลจริง)
 

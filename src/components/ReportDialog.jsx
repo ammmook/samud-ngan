@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, CATS, Segmented } from '../ds.js';
+import { Button, Segmented } from '../ds.js';
 import { DateField } from './TimeFields.jsx';
-import { addDays, addMonths, r1, sortEv, thDate } from '../lib/dates.js';
-import { rangeTotals } from '../lib/stats.js';
+import { addDays, addMonths, sortEv, thDate } from '../lib/dates.js';
 
 const RANGES = [
   { value: 'month', label: 'เดือนนี้' },
   { value: 'custom', label: 'กำหนดเอง' },
+];
+
+const DETAILS = [
+  { value: 'day', label: 'รายวัน', hint: 'แสดงทุกบันทึก แยกตามสัปดาห์และวัน' },
+  { value: 'week', label: 'รายสัปดาห์', hint: 'แยกตามสัปดาห์ ไม่แยกวัน และรวมงานชื่อเดียวกันเป็นบรรทัดเดียว' },
 ];
 
 function rangeFor(kind, today, custom) {
@@ -16,6 +20,7 @@ function rangeFor(kind, today, custom) {
 
 export default function ReportDialog({ events, today, who, job, workGroup, supervisor, supervisorTitle, onClose, notify }) {
   const [kind, setKind] = useState('month');
+  const [detail, setDetail] = useState('day');
   const [custom, setCustom] = useState({ from: today.slice(0, 7) + '-01', to: today });
   const box = useRef(null);
 
@@ -32,14 +37,12 @@ export default function ReportDialog({ events, today, who, job, workGroup, super
     () => (bad ? [] : events.filter((e) => e.date >= range.from && e.date <= range.to).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : sortEv(a, b)))),
     [events, range.from, range.to, bad],
   );
-  const totals = useMemo(() => rangeTotals(rows, range.from || '', range.to || ''), [rows, range.from, range.to]);
-  const cats = Object.keys(totals.cat).sort((a, b) => totals.cat[b] - totals.cat[a]);
   const ready = !bad && rows.length > 0;
 
   const downloadWord = async () => {
     try {
       const { buildWordBlob } = await import('../lib/wordReport.js');
-      const blob = await buildWordBlob({ who, job, workGroup, supervisor, supervisorTitle, range, rows });
+      const blob = await buildWordBlob({ who, job, workGroup, supervisor, supervisorTitle, range, rows, detail });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = `บันทึกการปฏิบัติงาน_${range.from}_${range.to}.docx`;
       document.body.appendChild(a); a.click(); a.remove();
@@ -84,18 +87,16 @@ export default function ReportDialog({ events, today, who, job, workGroup, super
               : <p className="rep__range">{thDate(range.from)} ถึง {thDate(range.to)}</p>}
 
             {ready ? (
-              <div className="rep__sum" aria-live="polite">
-                <p className="rep__total"><b className="sn-num">{totals.hours}</b> ชม. ใน {totals.days} วัน {totals.entries} บันทึก</p>
-                <ul className="share__list">
-                  {cats.map((k) => (
-                    <li key={k} className={'sn-cat--' + k}>
-                      <span className="share__dot" aria-hidden="true" /><span className="share__name">{CATS[k]}</span>
-                      <span className="share__val">{r1(totals.cat[k])} ชม.</span><span className="share__pct">{Math.round((totals.cat[k] / (totals.hours || 1)) * 100)}%</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="sub">ไฟล์ Word มีรายการงานทุกบันทึกในช่วงนี้ แยกตามสัปดาห์และวัน</p>
-              </div>
+              <fieldset className="rep__opts">
+                <legend className="field__label">รายละเอียดงานในไฟล์</legend>
+                {DETAILS.map((o) => (
+                  <label key={o.value} className={'rep__opt' + (detail === o.value ? ' is-on' : '')}>
+                    <input type="radio" name="rep-detail" value={o.value} checked={detail === o.value} onChange={() => setDetail(o.value)} />
+                    <span className="rep__opt-t">{o.label}</span>
+                    <span className="rep__opt-h">{o.hint}</span>
+                  </label>
+                ))}
+              </fieldset>
             ) : !bad && <p className="sub" role="status">ช่วงนี้ยังไม่มีบันทึก เลือกช่วงอื่นเพื่อส่งออก</p>}
           </div>
         </div>

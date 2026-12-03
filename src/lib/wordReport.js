@@ -29,13 +29,33 @@ export function groupWeeks(rows) {
   return weeks;
 }
 
+/* รายสัปดาห์: รวมรายการชื่อเดียวกันในสัปดาห์เป็นบรรทัดเดียว บวกชั่วโมงให้ (เรียงตามที่เจอก่อน) */
+export function mergeByTitle(items) {
+  const m = new Map();
+  for (const e of items) {
+    const k = String(e.title).trim();
+    const cur = m.get(k);
+    if (cur) cur.hours += evHours(e); else m.set(k, { title: k, hours: evHours(e) });
+  }
+  return [...m.values()];
+}
+
+/* ช่วงวันของสัปดาห์ เฉพาะวันที่มีบันทึก เช่น "1 - 5 ธันวาคม 2569" (ข้ามเดือนจะเขียนเต็มทั้งสองฝั่ง) */
+export function weekSpan(week) {
+  const a = pd(week.days[0].date), b = pd(week.days[week.days.length - 1].date);
+  if (a.getTime() === b.getTime()) return thLong(week.days[0].date);
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return a.getDate() + ' - ' + thLong(week.days[week.days.length - 1].date);
+  return thLong(week.days[0].date) + ' - ' + thLong(week.days[week.days.length - 1].date);
+}
+
 export function titleFor(range) {
   const a = pd(range.from), b = pd(range.to);
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return 'บันทึกการปฏิบัติงาน ประจำเดือน ' + M_FULL[a.getMonth()] + ' ' + (a.getFullYear() + 543);
   return 'บันทึกการปฏิบัติงาน ตั้งแต่วันที่ ' + thLong(range.from) + ' ถึง ' + thLong(range.to);
 }
 
-export async function buildWordBlob({ who, job, workGroup, supervisor, supervisorTitle, range, rows }) {
+/* detail: 'day' = สัปดาห์ → วัน → รายการ, 'week' = สัปดาห์ → รายการ (รวมชื่อซ้ำ ไม่แยกวัน) */
+export async function buildWordBlob({ who, job, workGroup, supervisor, supervisorTitle, range, rows, detail = 'day' }) {
   const D = await import('docx');
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, BorderStyle, TableLayoutType, VerticalMergeType, OnOffElement, BuilderElement } = D;
 
@@ -94,22 +114,29 @@ export async function buildWordBlob({ who, job, workGroup, supervisor, superviso
     ],
   });
 
+  const itemRow = (title, hours) => {
+    const q = qty(hours);
+    return new TableRow({
+      cantSplit: true,
+      children: [
+        new TableCell({ width: { size: W[0], type: WidthType.DXA }, children: [para(title, { dash: true })] }),
+        wcell(q.n, 1, { align: center }),
+        wcell(q.unit, 2, { align: center }),
+        new TableCell({ width: { size: W[3], type: WidthType.DXA }, children: [para('')] }),
+      ],
+    });
+  };
   groupWeeks(rows).forEach((w, i) => {
+    if (detail === 'week') {
+      trs.push(labelRow('สัปดาห์ที่ ' + (i + 1), true, i === 0));
+      trs.push(labelRow('วันที่ ' + weekSpan(w), true));
+      for (const it of mergeByTitle(w.days.flatMap((d) => d.items))) trs.push(itemRow(it.title, it.hours));
+      return;
+    }
     trs.push(labelRow('สัปดาห์ที่ ' + (i + 1), true, i === 0));
     for (const d of w.days) {
       trs.push(labelRow('วันที่ ' + thLong(d.date), true));
-      for (const e of d.items) {
-        const q = qty(evHours(e));
-        trs.push(new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ width: { size: W[0], type: WidthType.DXA }, children: [para(e.title, { dash: true })] }),
-            wcell(q.n, 1, { align: center }),
-            wcell(q.unit, 2, { align: center }),
-            new TableCell({ width: { size: W[3], type: WidthType.DXA }, children: [para('')] }),
-          ],
-        }));
-      }
+      for (const e of d.items) trs.push(itemRow(e.title, evHours(e)));
     }
   });
 
