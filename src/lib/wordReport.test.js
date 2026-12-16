@@ -57,14 +57,14 @@ describe('weekly detail', () => {
 });
 
 describe('buildWordBlob', () => {
-  it('produces a docx that uses only TH SarabunPSK and the right content', async () => {
+  it('produces a docx that uses only TH SarabunIT๙ and the right content', async () => {
     const blob = await buildWordBlob({ who: 'นางสาวทดสอบ ระบบ', range, rows });
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
     const doc = strFromU8(files['word/document.xml']);
     const styles = strFromU8(files['word/styles.xml']);
 
     const fonts = new Set([...(doc + styles).matchAll(/w:(?:ascii|hAnsi|cs|eastAsia)="([^"]+)"/g)].map((m) => m[1]));
-    expect([...fonts]).toEqual(['TH SarabunPSK']);
+    expect([...fonts]).toEqual(['TH SarabunIT๙']);
     expect(doc).toContain('w:sz w:val="32"');
 
     expect(doc).toContain('บันทึกการปฏิบัติงาน ประจำเดือน พฤศจิกายน 2569');
