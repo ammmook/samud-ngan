@@ -22,7 +22,7 @@ const sniffImage = (b) => {
 // เวลาจบรับ 24:00 ได้ เพราะการลากบันทึกไปท้ายวันในตารางเวลาให้ค่านี้ (Postgres ชนิด time รับ 24:00)
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/, END_TIME = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PHOTO_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
 class HttpError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const bad = (msg) => new HttpError(400, msg);
