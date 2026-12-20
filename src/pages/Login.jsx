@@ -69,7 +69,7 @@ export default function Login({ onGoogle, onGuest, notice }) {
         <div className="lg__blob lg__blob--b" aria-hidden="true" />
         <div className="lg__blob lg__blob--c" aria-hidden="true" />
 
-        <div className="lg__brand"><Icon name="leaf" size={26} />สมุดงาน</div>
+        <div className="lg__brand"><img className="brandmark" src="/icon-192.png" alt="" width={38} height={38} />สมุดงาน</div>
 
         <h2 className="lg__headline">
           <span className="lg__line"><span style={{ '--i': 0 }}>จดงาน</span></span>
@@ -89,7 +89,7 @@ export default function Login({ onGoogle, onGuest, notice }) {
 
       <main className="lg__panel">
         <div className="lg__form">
-          <div className="lg__mobilebrand"><Icon name="leaf" size={24} />สมุดงาน</div>
+          <div className="lg__mobilebrand"><img className="brandmark" src="/icon-192.png" alt="" width={32} height={32} />สมุดงาน</div>
           <h1 className="login__title lg__rise" style={{ '--i': 0 }}>เข้าใช้สมุดงาน</h1>
           <p className="login__lead lg__rise" style={{ '--i': 1 }}>ลงชื่อเข้าใช้ เพื่อแยกบันทึกของคุณจากคนอื่นที่ใช้เครื่องเดียวกัน</p>
 

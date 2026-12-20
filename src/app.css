@@ -42,8 +42,10 @@ h1, h2, h3, p { margin: 0; }
 
 /* sidebar */
 .side { z-index: var(--z-nav); background: var(--forest); color: var(--on-forest); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-5); position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+/* โลโก้ใบไม้บนหนังสือ พื้นโปร่งใส */
+.brandmark { flex: none; display: block; object-fit: contain; }
 .brand { display: flex; align-items: center; gap: var(--space-2); font: 500 28px/44px var(--font-display); }
-.side__tag { font: 400 14px/24px var(--font-body); opacity: 0.8; margin-top: calc(var(--space-2) * -1); }
+.side__tag { font: 400 14px/24px var(--font-body); opacity: 0.8; margin-top: var(--space-1); }
 .nav { display: flex; flex-direction: column; gap: var(--space-1); }
 .nav__item { display: flex; align-items: center; gap: var(--space-3); width: 100%; border: 0; background: transparent; color: var(--on-forest); font: 500 15px/24px var(--font-body); padding: 8px 14px; min-height: 44px; border-radius: var(--radius-md); cursor: pointer; text-align: left; transition: background var(--dur-fast) var(--ease-settle); }
 .nav__item:hover { background: rgba(234, 240, 220, 0.12); }

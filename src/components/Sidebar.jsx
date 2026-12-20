@@ -52,7 +52,7 @@ export default function Sidebar({ page, onPage, user, onSignOut, onDeleteAccount
       {/* เดสก์ท็อป: แถบข้าง */}
       <aside className="side">
         <div className="side__brand">
-          <div className="brand"><Icon name="leaf" size={26} />สมุดงาน</div>
+          <div className="brand"><img className="brandmark" src="/icon-192.png" alt="" width={38} height={38} />สมุดงาน</div>
           <p className="side__tag">จดงานวันละนิด</p>
         </div>
         <nav className="nav" aria-label="หน้าจอ">
@@ -75,7 +75,7 @@ export default function Sidebar({ page, onPage, user, onSignOut, onDeleteAccount
 
       {/* ไม่ใช่เดสก์ท็อป: แถบเมนูบนสุด */}
       <header className="topbar">
-        <span className="topbar__brand"><Icon name="leaf" size={22} />สมุดงาน</span>
+        <span className="topbar__brand"><img className="brandmark" src="/icon-192.png" alt="" width={32} height={32} />สมุดงาน</span>
         <nav className="topbar__nav" aria-label="หน้าจอ">
           {PAGES.map((p) => (
             <button key={p.id} type="button" className={'topbar__item' + (page === p.id ? ' is-on' : '')} aria-current={page === p.id ? 'page' : undefined} onClick={() => onPage(p.id)}>
